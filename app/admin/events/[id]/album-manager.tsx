@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import PhotoUploader from "./photo-uploader";
+import PhotoGrid from "./photo-grid";
 
 type Album = { id: string; name: string; description: string | null; created_at: string };
 
@@ -36,7 +37,7 @@ export default function AlbumManager({ eventId, initialAlbums }: { eventId: stri
       {notice && <p role="status" className="mt-4 text-xs text-black/55">{notice}</p>}
     </form>
     <div className="space-y-3">
-      {albums.length === 0 ? <div className="border border-dashed border-black/20 p-10 text-center text-sm text-black/45">No albums in this event yet.</div> : albums.map(album=><article key={album.id} className="flex items-center justify-between border border-black/10 bg-white/70 p-5"><div><h3 className="display-font text-2xl">{album.name}</h3><p className="mt-1 text-xs text-black/45">{album.description || "No description"}</p><PhotoUploader albumId={album.id}/></div><button onClick={()=>removeAlbum(album.id)} className="text-xs text-red-700 hover:underline">Delete</button></article>)}
+      {albums.length === 0 ? <div className="border border-dashed border-black/20 p-10 text-center text-sm text-black/45">No albums in this event yet.</div> : albums.map(album=><article key={album.id} className="flex items-center justify-between border border-black/10 bg-white/70 p-5"><div><h3 className="display-font text-2xl">{album.name}</h3><p className="mt-1 text-xs text-black/45">{album.description || "No description"}</p><PhotoUploader albumId={album.id}/><PhotoGrid albumId={album.id}/></div><button onClick={()=>removeAlbum(album.id)} className="text-xs text-red-700 hover:underline">Delete</button></article>)}
     </div>
   </div>;
 }
