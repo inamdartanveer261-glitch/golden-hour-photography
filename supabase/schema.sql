@@ -153,3 +153,52 @@ create policy "Authenticated studio can update inquiries" on public.contact_inqu
 ) with check (status in ('new','contacted','closed'));
 grant insert on public.contact_inquiries to anon;
 grant select, update on public.contact_inquiries to authenticated;
+
+
+-- Private media bucket access. Create the private bucket named
+-- "golden-hour-media" in Supabase Storage before applying these policies.
+-- Object key layout: originals/<owner-uuid>/<album-uuid>/<random>-<filename>.
+drop policy if exists "Golden Hour owners upload media" on storage.objects;
+create policy "Golden Hour owners upload media"
+on storage.objects for insert to authenticated
+with check (
+  bucket_id = 'golden-hour-media'
+  and (storage.foldername(storage.objects.name))[1] = 'originals'
+  and (storage.foldername(storage.objects.name))[2] = (select auth.uid())::text
+  and exists (
+    select 1 from public.albums a
+    join public.events e on e.id = a.event_id
+    where a.id::text = (storage.foldername(storage.objects.name))[3]
+      and e.owner_id = (select auth.uid())
+  )
+);
+
+drop policy if exists "Golden Hour owners read media" on storage.objects;
+create policy "Golden Hour owners read media"
+on storage.objects for select to authenticated
+using (
+  bucket_id = 'golden-hour-media'
+  and (storage.foldername(storage.objects.name))[1] = 'originals'
+  and (storage.foldername(storage.objects.name))[2] = (select auth.uid())::text
+  and exists (
+    select 1 from public.albums a
+    join public.events e on e.id = a.event_id
+    where a.id::text = (storage.foldername(storage.objects.name))[3]
+      and e.owner_id = (select auth.uid())
+  )
+);
+
+drop policy if exists "Golden Hour owners delete media" on storage.objects;
+create policy "Golden Hour owners delete media"
+on storage.objects for delete to authenticated
+using (
+  bucket_id = 'golden-hour-media'
+  and (storage.foldername(storage.objects.name))[1] = 'originals'
+  and (storage.foldername(storage.objects.name))[2] = (select auth.uid())::text
+  and exists (
+    select 1 from public.albums a
+    join public.events e on e.id = a.event_id
+    where a.id::text = (storage.foldername(storage.objects.name))[3]
+      and e.owner_id = (select auth.uid())
+  )
+);
