@@ -1,9 +1,6 @@
 import { NextResponse } from "next/server";
-import { GetObjectCommand } from "@aws-sdk/client-s3";
-import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { getR2Config } from "@/lib/r2";
 
 export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
   const { id } = await context.params;
@@ -18,19 +15,13 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     .eq("album_id", id).order("created_at", { ascending: false });
   if (error) return NextResponse.json({ error: "Could not load photos." }, { status: 500 });
 
-  try {
-    const { client, bucket } = getR2Config();
-    const items = await Promise.all((photos ?? []).map(async photo => ({
-      id: photo.id,
-      file_name: photo.file_name,
-      file_size: photo.file_size,
-      mime_type: photo.mime_type,
-      url: await getSignedUrl(client, new GetObjectCommand({
-        Bucket: bucket, Key: photo.object_key, ResponseContentDisposition: "inline",
-      }), { expiresIn: 300 }),
-    })));
-    return NextResponse.json({ photos: items });
-  } catch {
-    return NextResponse.json({ error: "Private storage is not configured." }, { status: 503 });
-  }
+  const items = await Promise.all((photos ?? []).map(async photo => {
+    const { data, error: urlError } = await supabase.storage.from("golden-hour-media").createSignedUrl(photo.object_key, 300);
+    return {
+      id: photo.id, file_name: photo.file_name, file_size: photo.file_size,
+      mime_type: photo.mime_type, url: urlError ? "" : data.signedUrl,
+    };
+  }));
+  if (items.some(item => !item.url)) return NextResponse.json({ error: "Could not create private photo preview links." }, { status: 503 });
+  return NextResponse.json({ photos: items });
 }
