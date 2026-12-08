@@ -16,7 +16,8 @@ export async function POST(request: Request) {
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Please complete the required fields correctly." }, { status: 400 });
   if (parsed.data.website) return NextResponse.json({ success: true });
-  const { website: _website, ...inquiry } = parsed.data;
+  const inquiry = { ...parsed.data };
+  delete inquiry.website;
   const supabase = await createClient();
   const { error } = await supabase.from("contact_inquiries").insert({
     ...inquiry,
