@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 
-type Item = Record<string, any> & { id: string };
+type Item = { id: string; title?: string; client_name?: string; name?: string; status?: string; is_published?: boolean; quote?: string; description?: string; message?: string; image_url?: string; email?: string; phone?: string; setting_key?: string; value?: Record<string, unknown> };
 const tabs = ["portfolio_items","studio_services","studio_testimonials","contact_inquiries"] as const;
 type Tab = typeof tabs[number];
 const labels: Record<Tab,string> = { portfolio_items:"Portfolio", studio_services:"Services", studio_testimonials:"Testimonials", contact_inquiries:"Enquiries" };
