@@ -42,3 +42,6 @@ button { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+.cms-input { width:100%; border:1px solid rgba(23,23,19,.18); background:transparent; padding:13px 14px; font-size:13px; outline:none; }
+.cms-input:focus { border-color:#9b8052; }
