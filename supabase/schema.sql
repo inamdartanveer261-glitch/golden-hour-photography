@@ -50,24 +50,24 @@ alter table public.photos enable row level security;
 
 drop policy if exists "Owners manage their events" on public.events;
 create policy "Owners manage their events" on public.events
-  for all to authenticated using (owner_id = auth.uid()) with check (owner_id = auth.uid());
+  for all to authenticated using (owner_id = (select auth.uid())) with check (owner_id = (select auth.uid()));
 
 drop policy if exists "Owners manage albums in their events" on public.albums;
 create policy "Owners manage albums in their events" on public.albums
   for all to authenticated
-  using (exists (select 1 from public.events e where e.id = event_id and e.owner_id = auth.uid()))
-  with check (exists (select 1 from public.events e where e.id = event_id and e.owner_id = auth.uid()));
+  using (exists (select 1 from public.events e where e.id = event_id and e.owner_id = (select auth.uid())))
+  with check (exists (select 1 from public.events e where e.id = event_id and e.owner_id = (select auth.uid())));
 
 drop policy if exists "Owners manage photos in their events" on public.photos;
 create policy "Owners manage photos in their events" on public.photos
   for all to authenticated
   using (exists (
     select 1 from public.albums a join public.events e on e.id = a.event_id
-    where a.id = album_id and e.owner_id = auth.uid()
+    where a.id = album_id and e.owner_id = (select auth.uid())
   ))
   with check (exists (
     select 1 from public.albums a join public.events e on e.id = a.event_id
-    where a.id = album_id and e.owner_id = auth.uid()
+    where a.id = album_id and e.owner_id = (select auth.uid())
   ));
 
 -- Important: public/guest gallery access must go through server-side routes that
