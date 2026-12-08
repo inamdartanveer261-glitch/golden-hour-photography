@@ -1,10 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { GetObjectCommand } from "@aws-sdk/client-s3";
-import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { createServiceClient } from "@/lib/supabase/service";
 import { verifyGalleryToken } from "@/lib/gallery-access";
-import { getR2Config } from "@/lib/r2";
 
 export const dynamic = "force-dynamic";
 
@@ -35,17 +32,13 @@ export async function GET(_request: Request, context: { params: Promise<{ slug: 
       : { data: [], error: null };
     if (photosError) throw photosError;
 
-    const { client, bucket } = getR2Config();
     const galleryAlbums = await Promise.all((albums ?? []).map(async album => ({
       ...album,
-      photos: await Promise.all((photos ?? []).filter(photo => photo.album_id === album.id).map(async photo => ({
-        id: photo.id,
-        file_name: photo.file_name,
-        mime_type: photo.mime_type,
-        url: await getSignedUrl(client, new GetObjectCommand({
-          Bucket: bucket, Key: photo.object_key, ResponseContentDisposition: "inline",
-        }), { expiresIn: 300 }),
-      }))),
+      photos: await Promise.all((photos ?? []).filter(photo => photo.album_id === album.id).map(async photo => {
+        const { data, error } = await supabase.storage.from("golden-hour-media").createSignedUrl(photo.object_key, 300);
+        if (error || !data?.signedUrl) throw error ?? new Error("Could not sign gallery photo.");
+        return { id: photo.id, file_name: photo.file_name, mime_type: photo.mime_type, url: data.signedUrl };
+      })),
     })));
 
     return NextResponse.json({
@@ -53,6 +46,6 @@ export async function GET(_request: Request, context: { params: Promise<{ slug: 
       albums: galleryAlbums,
     });
   } catch {
-    return NextResponse.json({ error: "Gallery could not be loaded. The studio storage configuration may be incomplete." }, { status: 503 });
+    return NextResponse.json({ error: "Gallery could not be loaded. Check the server-side Supabase service key and private Storage setup." }, { status: 503 });
   }
 }
