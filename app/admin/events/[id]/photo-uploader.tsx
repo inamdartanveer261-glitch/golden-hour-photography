@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 const accepted = ["image/jpeg", "image/png", "image/webp", "image/avif"];
 const maxBytes = 50 * 1024 * 1024;
 
-export default function PhotoUploader({ albumId }: { albumId: string }) {
+export default function PhotoUploader({ albumId, onUploaded }: { albumId: string; onUploaded?: () => void }) {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
@@ -18,6 +18,7 @@ export default function PhotoUploader({ albumId }: { albumId: string }) {
     if (!files.length) return;
     setBusy(true); setProgress(0); setStatus("");
     let completed = 0;
+    let successful = 0;
     const failures: string[] = [];
     const supabase = createClient();
 
@@ -44,6 +45,7 @@ export default function PhotoUploader({ albumId }: { albumId: string }) {
         });
         const savedData = await saved.json();
         if (!saved.ok) throw new Error(savedData.error || "Could not save photo record");
+        successful++;
       } catch (error) {
         failures.push(`${file.name}: ${error instanceof Error ? error.message : "Upload failed"}`);
       }
@@ -51,6 +53,7 @@ export default function PhotoUploader({ albumId }: { albumId: string }) {
     }
 
     setBusy(false);
+    if (successful > 0) onUploaded?.();
     setStatus(failures.length ? `${files.length - failures.length} uploaded. ${failures.join(" | ")}` : `${files.length} photo(s) uploaded successfully.`);
     if (input.current) input.current.value = "";
   }
