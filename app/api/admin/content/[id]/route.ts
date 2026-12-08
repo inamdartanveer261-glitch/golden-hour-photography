@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 
-const tableSchema = z.enum(["portfolio_items", "studio_services", "studio_testimonials"]);
+const tableSchema = z.enum(["portfolio_items", "studio_services", "studio_testimonials", "contact_inquiries"]);
 
 export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
   const { id } = await context.params;
@@ -12,9 +12,13 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const body = await request.json().catch(() => null);
   const table = tableSchema.safeParse(body?.type);
-  if (!table.success || typeof body?.is_published !== "boolean") return NextResponse.json({ error: "Invalid content update." }, { status: 400 });
-  const { data, error } = await supabase.from(table.data).update({ is_published: body.is_published })
-    .eq("id", id).eq("owner_id", user.id).select("id,is_published").maybeSingle();
+  if (!table.success) return NextResponse.json({ error: "Invalid content update." }, { status: 400 });
+  const update = table.data === "contact_inquiries"
+    ? (["new", "contacted", "closed"].includes(body?.status) ? { status: body.status } : null)
+    : (typeof body?.is_published === "boolean" ? { is_published: body.is_published } : null);
+  if (!update) return NextResponse.json({ error: "Invalid status." }, { status: 400 });
+  const { data, error } = await supabase.from(table.data).update(update)
+    .eq("id", id).eq("owner_id", user.id).select("id,is_published,status").maybeSingle();
   if (error) return NextResponse.json({ error: "Could not update content." }, { status: 500 });
   if (!data) return NextResponse.json({ error: "Content not found." }, { status: 404 });
   return NextResponse.json({ item: data });
