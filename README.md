@@ -27,13 +27,19 @@ A premium photography studio website and private client-gallery platform, built 
 2. Clone this repository.
 3. Run `npm install`.
 4. Copy `.env.example` to `.env.local`.
-5. Create a Supabase project and set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
-6. Run `supabase/schema.sql` in the Supabase SQL Editor.
-7. Create the studio owner's user in Supabase Authentication.
+5. Use the existing Golden Hour Supabase project and set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `.env.local` (the Vercel project already has these public values configured).
+6. The initial schema is provisioned in the connected Supabase project; for a fresh project, run `supabase/schema.sql` in the SQL Editor.
+7. Create the studio owner's user in Supabase Authentication before using the admin area.
 8. Run `npm run dev` and open `http://localhost:3000`.
 
 ## Environment variables
 See `.env.example`. Never commit real API keys, database passwords or storage secrets. R2 credentials power the private direct-upload endpoint. Configure the bucket CORS policy to allow PUT from your local and production site origins, with the Content-Type request header. Keep the bucket private; do not enable public object access.
+
+## Connected infrastructure
+- Supabase project `Golden Hour` is provisioned in the Mumbai region on the Free plan.
+- The `events`, `albums` and `photos` tables are created with owner-scoped RLS policies.
+- Supabase project URL and publishable key are configured as Vercel environment variables.
+- Cloudflare R2 still needs a private bucket and credentials before photo uploads can work.
 
 ## Important production status
 This repository is an active build, not yet a production-ready commercial deployment. Private guest-gallery authorization, signed original downloads, ZIP generation, image preview/thumbnail processing, CMS editing, contact-form delivery, automated tests and production security review still need implementation and verification. Do not use it with real client photographs until those pieces are complete and tested.
