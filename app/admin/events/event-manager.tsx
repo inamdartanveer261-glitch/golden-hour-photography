@@ -42,7 +42,7 @@ export default function EventManager({ initialEvents }: { initialEvents: EventIt
     <div className="space-y-3">
       {events.length === 0 ? <div className="border border-dashed border-black/20 p-10 text-center text-sm text-black/45">No events yet. Create your first one.</div> : events.map(event=><article key={event.id} className="flex flex-col justify-between gap-4 border border-black/10 bg-white/70 p-5 sm:flex-row sm:items-center">
         <div><h3 className="display-font text-2xl">{event.name}</h3><p className="mt-1 text-xs text-black/45">{event.client_name || "No client name"} · {event.event_date || "Date not set"}</p><p className="mt-2 text-[10px] text-black/35">/{event.slug} · {event.is_published ? "Published" : "Private / draft"}</p></div>
-        <button onClick={()=>deleteEvent(event.id)} className="self-start text-xs text-red-700 hover:underline sm:self-center">Delete</button>
+        <div className="flex items-center gap-4"><a href={`/admin/events/${event.id}`} className="text-xs text-[#8a6d3b] hover:underline">Open event ↗</a><button onClick={()=>deleteEvent(event.id)} className="text-xs text-red-700 hover:underline">Delete</button></div>
       </article>)}
     </div>
   </div>;
