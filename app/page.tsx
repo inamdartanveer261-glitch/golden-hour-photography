@@ -15,7 +15,6 @@ const projects = [
   { title: "A room full of life", category: "Events", place: "Celebrations", image: "photo-1511795409834-ef04bbd61622", size: "wide" },
 ];
 
-const categories = ["All", "Weddings", "Pre-Wedding", "Portraits", "Fashion", "Events", "Commercial"];
 const services = [
   { number: "01", title: "Weddings", copy: "The full story, from the anticipation to the last dance." },
   { number: "02", title: "Pre-weddings", copy: "A little adventure before the beginning of forever." },
@@ -145,7 +144,7 @@ export default function Home() {
 
       <section id="contact" className="relative overflow-hidden bg-[#f1ede5] px-[7vw] py-24 text-[#171713] md:py-32">
         <div className="absolute -right-24 -top-28 h-96 w-96 rounded-full border border-black/10"/><div className="absolute -right-12 -top-16 h-72 w-72 rounded-full border border-black/10"/>
-        <p className="eyebrow">Your story starts here</p><h2 className="display-font mt-6 max-w-4xl text-6xl leading-[1.03] md:text-8xl">Let's make<br/><em>something lasting.</em></h2>
+        <p className="eyebrow">Your story starts here</p><h2 className="display-font mt-6 max-w-4xl text-6xl leading-[1.03] md:text-8xl">Let&apos;s make<br/><em>something lasting.</em></h2>
         <p className="mt-5 max-w-xl text-sm leading-7 text-black/60">Have a date in mind, a project to create, or simply a question? Tell us a little about it below.</p>
         <ContactForm />
       </section>
