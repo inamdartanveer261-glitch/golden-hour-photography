@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
+import { HeadObjectCommand } from "@aws-sdk/client-s3";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { getR2Config } from "@/lib/r2";
 
 const schema = z.object({
   album_id: z.string().uuid(),
@@ -26,14 +28,34 @@ export async function POST(request: Request) {
   const { data: album } = await supabase.from("albums").select("id").eq("id", parsed.data.album_id).single();
   if (!album) return NextResponse.json({ error: "Album not found or access denied." }, { status: 404 });
 
-  const { data, error } = await supabase.from("photos").insert({
-    album_id: parsed.data.album_id,
-    object_key: parsed.data.object_key,
-    file_name: parsed.data.file_name,
-    mime_type: parsed.data.mime_type,
-    file_size: parsed.data.file_size,
-  }).select("id,album_id,file_name,file_size,created_at").single();
+  try {
+    const { client, bucket } = getR2Config();
+    const stored = await client.send(new HeadObjectCommand({
+      Bucket: bucket,
+      Key: parsed.data.object_key,
+    }));
 
-  if (error) return NextResponse.json({ error: "Photo record could not be saved." }, { status: 500 });
-  return NextResponse.json({ photo: data }, { status: 201 });
+    // Never trust browser-supplied metadata: verify the object actually exists
+    // and that its stored size/type match the upload request before recording it.
+    if (
+      !stored.ContentLength ||
+      stored.ContentLength !== parsed.data.file_size ||
+      stored.ContentType !== parsed.data.mime_type
+    ) {
+      return NextResponse.json({ error: "Uploaded file verification failed. Please upload it again." }, { status: 400 });
+    }
+
+    const { data, error } = await supabase.from("photos").insert({
+      album_id: parsed.data.album_id,
+      object_key: parsed.data.object_key,
+      file_name: parsed.data.file_name,
+      mime_type: parsed.data.mime_type,
+      file_size: stored.ContentLength,
+    }).select("id,album_id,file_name,file_size,created_at").single();
+
+    if (error) return NextResponse.json({ error: "Photo record could not be saved." }, { status: 500 });
+    return NextResponse.json({ photo: data }, { status: 201 });
+  } catch {
+    return NextResponse.json({ error: "Uploaded object could not be verified in private storage." }, { status: 400 });
+  }
 }
