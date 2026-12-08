@@ -56,7 +56,7 @@ export async function POST(request: Request) {
   const type = typeSchema.safeParse(body?.type);
   if (!type.success) return NextResponse.json({ error: "Invalid content type." }, { status: 400 });
 
-  let table: typeof tables[number] = type.data;
+  const table: typeof tables[number] = type.data;
   let values: Record<string, unknown>;
   if (table === "portfolio_items") {
     const parsed = portfolioSchema.safeParse(body?.data);
