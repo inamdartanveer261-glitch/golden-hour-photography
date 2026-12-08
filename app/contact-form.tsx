@@ -14,7 +14,7 @@ export default function ContactForm() {
     const payload={
       name:String(values.get("name")||""), email:String(values.get("email")||""),
       phone:String(values.get("phone")||""), event_type:String(values.get("event_type")||""),
-      event_date:String(values.get("event_date")||""), message:String(values.get("message")||""),
+      event_date:String(values.get("event_date")||"") || null, message:String(values.get("message")||""),
       website:String(values.get("website")||""),
     };
     try {
