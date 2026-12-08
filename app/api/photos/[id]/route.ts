@@ -1,8 +1,6 @@
 import { NextResponse } from "next/server";
-import { DeleteObjectCommand } from "@aws-sdk/client-s3";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { getR2Config } from "@/lib/r2";
 
 export async function DELETE(_request: Request, context: { params: Promise<{ id: string }> }) {
   const { id } = await context.params;
@@ -15,13 +13,9 @@ export async function DELETE(_request: Request, context: { params: Promise<{ id:
   const { data: photo } = await supabase.from("photos").select("id,object_key").eq("id", id).single();
   if (!photo) return NextResponse.json({ error: "Photo not found." }, { status: 404 });
 
-  try {
-    const { client, bucket } = getR2Config();
-    await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: photo.object_key }));
-    const { error } = await supabase.from("photos").delete().eq("id", id);
-    if (error) return NextResponse.json({ error: "Object deleted but database cleanup failed. Retry cleanup." }, { status: 500 });
-    return NextResponse.json({ success: true });
-  } catch {
-    return NextResponse.json({ error: "Could not delete the stored photo." }, { status: 500 });
-  }
+  const { error: storageError } = await supabase.storage.from("golden-hour-media").remove([photo.object_key]);
+  if (storageError) return NextResponse.json({ error: "Could not delete stored photo." }, { status: 500 });
+  const { error } = await supabase.from("photos").delete().eq("id", id);
+  if (error) return NextResponse.json({ error: "Object deleted but database cleanup failed." }, { status: 500 });
+  return NextResponse.json({ success: true });
 }
