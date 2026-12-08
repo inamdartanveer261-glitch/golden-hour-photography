@@ -31,8 +31,6 @@ export async function POST(request: Request) {
       Bucket: bucket,
       Key: objectKey,
       ContentType: parsed.data.mime_type,
-      ContentLength: parsed.data.file_size,
-      Metadata: { owner: user.id, album: parsed.data.album_id },
     });
     const uploadUrl = await getSignedUrl(client, command, { expiresIn: 600 });
     return NextResponse.json({ upload_url: uploadUrl, object_key: objectKey, expires_in: 600 });
