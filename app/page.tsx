@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import {
-  ArrowDown, ArrowRight, ArrowUpRight, Check, Instagram, Menu, X,
+  ArrowDown, ArrowUpRight, Instagram, Menu, X,
 } from "lucide-react";
 
 const projects = [
