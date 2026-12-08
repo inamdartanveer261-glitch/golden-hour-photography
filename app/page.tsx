@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import ContactForm from "./contact-form";
 import {
   ArrowDown, ArrowUpRight, Instagram, Menu, X,
@@ -25,14 +25,14 @@ const services = [
   { number: "06", title: "Commercial", copy: "Thoughtful visuals that give a brand its own point of view." },
 ];
 
-function Photo({ id, alt, className = "" }: { id: string; alt: string; className?: string }) {
+function Photo({ id, alt, className = "", imageUrl }: { id: string; alt: string; className?: string; imageUrl?: string }) {
   return (
     <div
       role="img"
       aria-label={alt}
       className={className}
       style={{
-        backgroundImage: `linear-gradient(180deg, transparent 48%, rgba(0,0,0,.28)), url(https://images.unsplash.com/${id}?auto=format&fit=crop&w=1500&q=88)`,
+        backgroundImage: `linear-gradient(180deg, transparent 48%, rgba(0,0,0,.28)), url(${imageUrl || "https://images.unsplash.com/" + id + "?auto=format&fit=crop&w=1500&q=88"})`,
         backgroundPosition: "center",
         backgroundSize: "cover",
       }}
@@ -43,10 +43,17 @@ function Photo({ id, alt, className = "" }: { id: string; alt: string; className
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState("All");
-  const filteredProjects = useMemo(
-    () => activeCategory === "All" ? projects : projects.filter((project) => project.category === activeCategory),
-    [activeCategory],
-  );
+  const [portfolioItems, setPortfolioItems] = useState<{id:string;title:string;category:string;location:string|null;image_url:string;alt_text:string|null}[]>([]);
+  const [serviceItems, setServiceItems] = useState<{id:string;title:string;description:string;price_label:string|null}[]>([]);
+  useEffect(() => {
+    fetch("/api/public/content").then(response => response.ok ? response.json() : null).then(data => {
+      if (data) { setPortfolioItems(data.portfolio || []); setServiceItems(data.services || []); }
+    }).catch(() => undefined);
+  }, []);
+  const visibleProjects = portfolioItems.length ? portfolioItems.map(item => ({ title:item.title, category:item.category, place:item.location || "", image:"", imageUrl:item.image_url, alt:item.alt_text || item.title })) : projects.map(item => ({ ...item, imageUrl:undefined, alt:item.title }));
+  const categoryOptions = ["All", ...Array.from(new Set(visibleProjects.map(item => item.category)))];
+  const filteredProjects = useMemo(() => activeCategory === "All" ? visibleProjects : visibleProjects.filter(project => project.category === activeCategory), [activeCategory, visibleProjects]);
+  const visibleServices = serviceItems.length ? serviceItems.map((item,index) => ({ number:String(index+1).padStart(2,"0"), title:item.title, copy:item.description })) : services;
   const closeMenu = () => setMenuOpen(false);
 
   return (
@@ -95,11 +102,11 @@ export default function Home() {
           <p className="max-w-sm text-sm leading-7 text-black/55">A glimpse into the people, places and fleeting moments we have had the privilege to preserve.</p>
         </div>
         <div className="mb-9 flex flex-wrap gap-2" aria-label="Filter portfolio by category">
-          {categories.map((category) => <button key={category} onClick={() => setActiveCategory(category)} aria-pressed={activeCategory === category} className={`filter-chip ${activeCategory === category ? "active" : ""}`}>{category}</button>)}
+          {categoryOptions.map((category) => <button key={category} onClick={() => setActiveCategory(category)} aria-pressed={activeCategory === category} className={`filter-chip ${activeCategory === category ? "active" : ""}`}>{category}</button>)}
         </div>
         <div className="grid gap-x-5 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
           {filteredProjects.map((project, index) => <a href="#contact" key={project.title} className={`portfolio-card group ${index % 3 === 1 ? "md:mt-14" : ""}`}>
-            <div className="relative h-[390px] overflow-hidden bg-[#ddd5c8] md:h-[470px]"><Photo id={project.image} alt={project.title} className="h-full w-full transition-transform duration-700 group-hover:scale-[1.045]"/><span className="absolute bottom-5 right-5 flex h-10 w-10 items-center justify-center rounded-full bg-[#f1ede5] text-[#171713] transition group-hover:bg-[#c6a66b]"><ArrowUpRight size={17}/></span></div>
+            <div className="relative h-[390px] overflow-hidden bg-[#ddd5c8] md:h-[470px]"><Photo id={project.image} imageUrl={project.imageUrl} alt={project.alt} className="h-full w-full transition-transform duration-700 group-hover:scale-[1.045]"/><span className="absolute bottom-5 right-5 flex h-10 w-10 items-center justify-center rounded-full bg-[#f1ede5] text-[#171713] transition group-hover:bg-[#c6a66b]"><ArrowUpRight size={17}/></span></div>
             <div className="mt-5 flex items-start justify-between gap-3"><div><p className="text-[9px] uppercase tracking-[.23em] text-[#9b8052]">{project.category}</p><h3 className="display-font mt-2 text-2xl">{project.title}</h3></div><span className="pt-1 text-[9px] tracking-[.12em] text-black/40">{project.place}</span></div>
           </a>)}
         </div>
@@ -119,7 +126,7 @@ export default function Home() {
       <section id="services" className="section-pad bg-[#e8e1d5] text-[#171713]">
         <p className="eyebrow mb-5">What we photograph</p><div className="mb-12 flex flex-col justify-between gap-5 md:flex-row md:items-end"><h2 className="display-font text-5xl md:text-7xl">Made of <em>moments.</em></h2><p className="max-w-sm text-sm leading-7 text-black/55">Different occasions, one shared belief: the little things deserve to be remembered.</p></div>
         <div className="grid border-t border-black/15 sm:grid-cols-2 lg:grid-cols-3">
-          {services.map((service) => <a href="#contact" key={service.number} className="service-row group flex min-h-[175px] flex-col justify-between border-b border-black/15 py-7 pr-6"><div className="flex items-start justify-between"><span className="text-[10px] text-[#9b8052]">{service.number}</span><ArrowUpRight className="transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" size={18}/></div><div><h3 className="display-font text-2xl">{service.title}</h3><p className="mt-2 max-w-xs text-xs leading-6 text-black/55">{service.copy}</p></div></a>)}
+          {visibleServices.map((service) => <a href="#contact" key={service.number} className="service-row group flex min-h-[175px] flex-col justify-between border-b border-black/15 py-7 pr-6"><div className="flex items-start justify-between"><span className="text-[10px] text-[#9b8052]">{service.number}</span><ArrowUpRight className="transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" size={18}/></div><div><h3 className="display-font text-2xl">{service.title}</h3><p className="mt-2 max-w-xs text-xs leading-6 text-black/55">{service.copy}</p></div></a>)}
         </div>
       </section>
 
