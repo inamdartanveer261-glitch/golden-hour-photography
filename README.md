@@ -2,22 +2,38 @@
 
 **Every Frame Tells a Story.**
 
-A premium photography studio website and private client-gallery platform.
+A premium photography studio website and private client-gallery platform, built with Next.js, TypeScript, Tailwind CSS and Supabase.
 
-## Planned stack
+## Current implementation
+- Cinematic public studio homepage and responsive sections
+- Supabase email/password login foundation
+- Protected admin area and sign-out
+- Event creation/listing/deletion
+- Album creation/listing/deletion
+- Supabase SQL schema with row-level security
+- Environment variable template
+
+## Stack
 - Next.js App Router + TypeScript
-- Tailwind CSS
-- Supabase (Postgres + Auth)
-- Private object storage (Cloudflare R2)
-- Vercel deployment
-
-## Current status
-Initial project foundation. Public studio experience is being built first; secure admin, private event galleries, uploads and downloads follow in staged commits.
+- Tailwind CSS v4
+- Supabase Auth + PostgreSQL + RLS
+- Framer Motion and Lucide icons
 
 ## Local setup
-```bash
-npm install
-npm run dev
-```
+1. Install Node.js 20+.
+2. Clone this repository.
+3. Run `npm install`.
+4. Copy `.env.example` to `.env.local`.
+5. Create a Supabase project and set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+6. Run `supabase/schema.sql` in the Supabase SQL Editor.
+7. Create the studio owner's user in Supabase Authentication.
+8. Run `npm run dev` and open `http://localhost:3000`.
 
-Create a `.env.local` from `.env.example` when backend integrations are added. Never commit real credentials.
+## Environment variables
+See `.env.example`. Never commit real API keys, database passwords or storage secrets. R2 values are reserved for the private media-storage integration and are not yet wired into the upload flow.
+
+## Important production status
+This repository is an active build, not yet a production-ready commercial deployment. Private guest-gallery authorization, R2 direct uploads, signed original downloads, ZIP generation, CMS editing, contact-form delivery, automated tests and production security review still need implementation and verification. Do not use it with real client photographs until those pieces are complete and tested.
+
+## Deployment
+Deploy the Next.js app to Vercel after configuring environment variables. Configure Supabase Auth redirect URLs for the production domain. Configure private R2 storage only through server-side credentials; never expose R2 secrets to browser code.
