@@ -19,7 +19,8 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   if (!update) return NextResponse.json({ error: "Invalid status." }, { status: 400 });
   let query = supabase.from(table.data).update(update).eq("id", id);
   if (table.data !== "contact_inquiries") query = query.eq("owner_id", user.id);
-  const { data, error } = await query.select("id,is_published,status").maybeSingle();
+  const fields = table.data === "contact_inquiries" ? "id,status" : "id,is_published";
+  const { data, error } = await query.select(fields).maybeSingle();
   if (error) return NextResponse.json({ error: "Could not update content." }, { status: 500 });
   if (!data) return NextResponse.json({ error: "Content not found." }, { status: 404 });
   return NextResponse.json({ item: data });
