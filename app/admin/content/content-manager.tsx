@@ -50,6 +50,13 @@ export default function ContentManager() {
     setItems(current=>current.map(row=>row.id===item.id?{...row,is_published:data.item.is_published}:row));
   }
 
+  async function updateInquiry(item:Item,status:"contacted"|"closed") {
+    const response=await fetch("/api/admin/content/"+item.id,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"contact_inquiries",status})});
+    const data=await response.json();
+    if(!response.ok){setNotice(data.error||"Could not update enquiry.");return;}
+    setItems(current=>current.map(row=>row.id===item.id?{...row,status}:row));
+  }
+
   async function remove(id:string) {
     if(!confirm("Delete this item?")) return;
     const response=await fetch(`/api/admin/content/${id}?type=${tab}`,{method:"DELETE"});
@@ -82,6 +89,6 @@ export default function ContentManager() {
       <button disabled={busy} className="bg-[#171713] px-5 py-4 text-[10px] uppercase tracking-[.18em] text-white disabled:opacity-50">Save {labels[tab].slice(0,-1)}</button>
     </form> : <div className="mt-7"><h2 className="display-font text-2xl">Client enquiries</h2><p className="mt-2 text-xs text-black/45">New messages submitted through the contact form appear here.</p></div>}
     {notice && <p role="status" className="mt-4 text-xs text-black/55">{notice}</p>}
-    <div className="mt-7 space-y-3">{busy && !items.length ? <p className="text-sm text-black/45">Loading…</p> : items.length===0 ? <p className="border border-dashed border-black/20 p-8 text-center text-sm text-black/45">No {labels[tab].toLowerCase()} yet.</p> : items.map(item=><article key={item.id} className="flex flex-col justify-between gap-4 border border-black/10 bg-white/70 p-5 md:flex-row md:items-center"><div className="min-w-0"><p className="text-[9px] uppercase tracking-[.18em] text-[#9b8052]">{tab==="contact_inquiries"?item.status:item.is_published?"Published":"Draft"}</p><h3 className="display-font mt-1 text-2xl">{item.title||item.client_name||item.name}</h3><p className="mt-1 break-words text-xs leading-6 text-black/55">{item.quote||item.description||item.message||item.image_url||item.email}</p>{item.email&&<p className="mt-2 text-xs">{item.email} {item.phone&&"· "+item.phone}</p>}</div>{tab!=="contact_inquiries"&&<div className="flex shrink-0 gap-3"><button onClick={()=>togglePublish(item)} className="text-xs text-[#80653b] hover:underline">{item.is_published?"Unpublish":"Publish"}</button><button onClick={()=>remove(item.id)} className="text-xs text-red-700 hover:underline">Delete</button></div>}</article>)}</div>
+    <div className="mt-7 space-y-3">{busy && !items.length ? <p className="text-sm text-black/45">Loading…</p> : items.length===0 ? <p className="border border-dashed border-black/20 p-8 text-center text-sm text-black/45">No {labels[tab].toLowerCase()} yet.</p> : items.map(item=><article key={item.id} className="flex flex-col justify-between gap-4 border border-black/10 bg-white/70 p-5 md:flex-row md:items-center"><div className="min-w-0"><p className="text-[9px] uppercase tracking-[.18em] text-[#9b8052]">{tab==="contact_inquiries"?item.status:item.is_published?"Published":"Draft"}</p><h3 className="display-font mt-1 text-2xl">{item.title||item.client_name||item.name}</h3><p className="mt-1 break-words text-xs leading-6 text-black/55">{item.quote||item.description||item.message||item.image_url||item.email}</p>{item.email&&<p className="mt-2 text-xs">{item.email} {item.phone&&"· "+item.phone}</p>}</div>{tab==="contact_inquiries" ? <div className="flex shrink-0 gap-3"><button onClick={()=>updateInquiry(item,"contacted")} className="text-xs text-[#80653b] hover:underline">Mark contacted</button><button onClick={()=>updateInquiry(item,"closed")} className="text-xs text-black/45 hover:underline">Close</button></div> : <div className="flex shrink-0 gap-3"><button onClick={()=>togglePublish(item)} className="text-xs text-[#80653b] hover:underline">{item.is_published?"Unpublish":"Publish"}</button><button onClick={()=>remove(item.id)} className="text-xs text-red-700 hover:underline">Delete</button></div>}</article>)}</div>
   </div>;
 }
