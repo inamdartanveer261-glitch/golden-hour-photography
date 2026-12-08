@@ -2,8 +2,10 @@
 
 import { ChangeEvent, useRef, useState } from "react";
 import { UploadCloud } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
 
 const accepted = ["image/jpeg", "image/png", "image/webp", "image/avif"];
+const maxBytes = 50 * 1024 * 1024;
 
 export default function PhotoUploader({ albumId }: { albumId: string }) {
   const input = useRef<HTMLInputElement>(null);
@@ -17,10 +19,11 @@ export default function PhotoUploader({ albumId }: { albumId: string }) {
     setBusy(true); setProgress(0); setStatus("");
     let completed = 0;
     const failures: string[] = [];
+    const supabase = createClient();
 
     for (const file of files) {
-      if (!accepted.includes(file.type) || file.size > 100 * 1024 * 1024) {
-        failures.push(`${file.name}: unsupported format or over 100 MB`);
+      if (!accepted.includes(file.type) || file.size > maxBytes) {
+        failures.push(`${file.name}: unsupported format or over 50 MB`);
         completed++; setProgress(Math.round(completed / files.length * 100)); continue;
       }
       try {
@@ -31,10 +34,9 @@ export default function PhotoUploader({ albumId }: { albumId: string }) {
         const signedData = await signed.json();
         if (!signed.ok) throw new Error(signedData.error || "Could not prepare upload");
 
-        const upload = await fetch(signedData.upload_url, {
-          method: "PUT", headers: { "Content-Type": file.type }, body: file,
-        });
-        if (!upload.ok) throw new Error("Storage upload failed. Check R2 bucket CORS settings.");
+        const { error: uploadError } = await supabase.storage.from("golden-hour-media")
+          .uploadToSignedUrl(signedData.object_key, signedData.token, file, { contentType: file.type, upsert: false });
+        if (uploadError) throw new Error(uploadError.message || "Storage upload failed");
 
         const saved = await fetch("/api/photos", {
           method: "POST", headers: { "Content-Type": "application/json" },
