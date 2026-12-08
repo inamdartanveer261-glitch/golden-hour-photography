@@ -17,8 +17,9 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     ? (["new", "contacted", "closed"].includes(body?.status) ? { status: body.status } : null)
     : (typeof body?.is_published === "boolean" ? { is_published: body.is_published } : null);
   if (!update) return NextResponse.json({ error: "Invalid status." }, { status: 400 });
-  const { data, error } = await supabase.from(table.data).update(update)
-    .eq("id", id).eq("owner_id", user.id).select("id,is_published,status").maybeSingle();
+  let query = supabase.from(table.data).update(update).eq("id", id);
+  if (table.data !== "contact_inquiries") query = query.eq("owner_id", user.id);
+  const { data, error } = await query.select("id,is_published,status").maybeSingle();
   if (error) return NextResponse.json({ error: "Could not update content." }, { status: 500 });
   if (!data) return NextResponse.json({ error: "Content not found." }, { status: 404 });
   return NextResponse.json({ item: data });
