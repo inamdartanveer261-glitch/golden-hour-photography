@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import ContactForm from "./contact-form";
 import {
   ArrowDown, ArrowUpRight, Instagram, Menu, X,
 } from "lucide-react";
@@ -138,8 +139,8 @@ export default function Home() {
       <section id="contact" className="relative overflow-hidden bg-[#f1ede5] px-[7vw] py-24 text-[#171713] md:py-32">
         <div className="absolute -right-24 -top-28 h-96 w-96 rounded-full border border-black/10"/><div className="absolute -right-12 -top-16 h-72 w-72 rounded-full border border-black/10"/>
         <p className="eyebrow">Your story starts here</p><h2 className="display-font mt-6 max-w-4xl text-6xl leading-[1.03] md:text-8xl">Let's make<br/><em>something lasting.</em></h2>
-        <div className="mt-12 flex flex-col gap-7 border-t border-black/15 pt-8 sm:flex-row sm:items-center sm:justify-between"><div><p className="text-sm text-black/65">Have a date in mind, a project to create, or simply a question?</p><p className="mt-2 text-sm text-black/65">We would love to hear what you are planning.</p></div><a href="mailto:hello@goldenhour.studio?subject=Photography%20Enquiry" className="dark-button inline-flex w-fit shrink-0 items-center gap-5 px-8 py-5 text-[9px] uppercase tracking-[.2em]">Start an enquiry <ArrowUpRight size={16}/></a></div>
-        <p className="mt-5 text-[10px] text-black/40">Studio contact details can be updated before launch.</p>
+        <p className="mt-5 max-w-xl text-sm leading-7 text-black/60">Have a date in mind, a project to create, or simply a question? Tell us a little about it below.</p>
+        <ContactForm />
       </section>
 
       <footer className="flex flex-col justify-between gap-8 bg-[#11110f] px-[7vw] py-10 md:flex-row md:items-center">
