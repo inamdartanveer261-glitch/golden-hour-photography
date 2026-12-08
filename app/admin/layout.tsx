@@ -26,7 +26,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <Link href="/admin/settings" className="hover:text-[#c6a66b]">Brand details</Link>
           <Link href="/" className="hover:text-[#c6a66b]">View website ↗</Link>
         </nav>
-        <div className="mt-auto hidden pt-10 md:block"><p className="mb-3 truncate text-[10px] text-white/40">{user.email}</p><SignOutButton /></div>
+        <div className="mt-6 pt-6 md:mt-auto md:pt-10"><p className="mb-3 truncate text-[10px] text-white/40">{user.email}</p><SignOutButton /></div>
       </aside>
       <section className="min-w-0 flex-1 px-5 py-8 md:px-12 md:py-12">{children}</section>
     </div>
