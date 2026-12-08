@@ -44,9 +44,10 @@ export default function Home() {
   const [activeCategory, setActiveCategory] = useState("All");
   const [portfolioItems, setPortfolioItems] = useState<{id:string;title:string;category:string;location:string|null;image_url:string;alt_text:string|null}[]>([]);
   const [serviceItems, setServiceItems] = useState<{id:string;title:string;description:string;price_label:string|null}[]>([]);
+  const [studioProfile, setStudioProfile] = useState<{about?:string;location?:string;tagline?:string}>({});
   useEffect(() => {
     fetch("/api/public/content").then(response => response.ok ? response.json() : null).then(data => {
-      if (data) { setPortfolioItems(data.portfolio || []); setServiceItems(data.services || []); }
+      if (data) { setPortfolioItems(data.portfolio || []); setServiceItems(data.services || []); setStudioProfile(data.settings?.studio_profile || {}); }
     }).catch(() => undefined);
   }, []);
   const visibleProjects = portfolioItems.length ? portfolioItems.map(item => ({ title:item.title, category:item.category, place:item.location || "", image:"", imageUrl:item.image_url, alt:item.alt_text || item.title })) : projects.map(item => ({ ...item, imageUrl:undefined, alt:item.title }));
@@ -78,7 +79,7 @@ export default function Home() {
         <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/35 to-black/15"/>
         <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-black/20"/>
         <div className="relative z-10 max-w-5xl">
-          <p className="eyebrow mb-7">An independent photography studio · India</p>
+          <p className="eyebrow mb-7">{studioProfile.location || "An independent photography studio · India"}</p>
           <h1 className="display-font text-[clamp(4rem,10.8vw,10rem)] leading-[.88] tracking-[-.06em]">Every frame<br/><em className="gold font-normal">tells a story.</em></h1>
           <div className="mt-10 flex flex-col gap-7 sm:flex-row sm:items-center">
             <a href="#work" className="gold-button inline-flex w-fit items-center gap-5 px-7 py-4 text-[9px] font-semibold uppercase tracking-[.2em]">Explore selected work <ArrowUpRight size={15}/></a>
@@ -116,7 +117,7 @@ export default function Home() {
         <div className="relative min-h-[520px] md:min-h-[700px]"><Photo id="photo-1523438885200-e635ba2c371e" alt="A photographer documenting a celebration" className="absolute inset-0 opacity-80"/><div className="absolute bottom-8 left-8 border-l border-[#c6a66b] pl-4"><p className="text-[9px] uppercase tracking-[.2em] text-white/75">Behind every photograph</p><p className="display-font mt-1 text-xl italic">There is a human story.</p></div></div>
         <div className="flex flex-col justify-center px-[9vw] py-24">
           <p className="eyebrow mb-6">Behind the lens</p><h2 className="display-font text-5xl leading-[1.12] md:text-6xl">Not just seen.<br/><em className="gold">Felt forever.</em></h2>
-          <p className="mt-8 max-w-md text-sm leading-8 text-white/60">The best photographs are rarely forced. They happen in the in-between — a quiet glance, a familiar laugh, the light falling just right. Our approach is calm, intentional and always personal.</p>
+          <p className="mt-8 max-w-md text-sm leading-8 text-white/60">{studioProfile.about || "The best photographs are rarely forced. They happen in the in-between — a quiet glance, a familiar laugh, the light falling just right. Our approach is calm, intentional and always personal."}</p>
           <p className="mt-5 max-w-md text-sm leading-8 text-white/60">We take time to understand your story, create space for real moments and deliver a collection that feels like you — never like anyone else.</p>
           <a href="#contact" className="mt-9 inline-flex items-center gap-3 text-[10px] uppercase tracking-[.22em] gold">Tell us your story <ArrowUpRight size={15}/></a>
         </div>
