@@ -45,7 +45,7 @@ export default function ContentManager() {
 
   async function remove(id:string) {
     if(!confirm("Delete this item?")) return;
-    const response=await fetch(`/api/admin/content/${id}`,{method:"DELETE"});
+    const response=await fetch(`/api/admin/content/${id}?type=${tab}`,{method:"DELETE"});
     if(!response.ok) { setNotice("Could not delete item."); return; }
     setItems(current=>current.filter(item=>item.id!==id));
   }
