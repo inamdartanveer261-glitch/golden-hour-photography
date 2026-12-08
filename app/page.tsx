@@ -110,7 +110,7 @@ export default function Home() {
             <div className="mt-5 flex items-start justify-between gap-3"><div><p className="text-[9px] uppercase tracking-[.23em] text-[#9b8052]">{project.category}</p><h3 className="display-font mt-2 text-2xl">{project.title}</h3></div><span className="pt-1 text-[9px] tracking-[.12em] text-black/40">{project.place}</span></div>
           </a>)}
         </div>
-        <p className="mt-14 text-center text-[9px] uppercase tracking-[.22em] text-black/40">A selection of studio work · More stories coming soon</p>
+        <p className="mt-14 text-center text-[9px] uppercase tracking-[.22em] text-black/40">Preview imagery · Replace with the photographer’s approved portfolio before launch</p>
       </section>
 
       <section id="about" className="grid bg-[#171713] md:grid-cols-[1.02fr_.98fr]">
