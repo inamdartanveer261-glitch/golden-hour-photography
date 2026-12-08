@@ -6,7 +6,7 @@ import { Download, Trash2 } from "lucide-react";
 
 type Photo = { id: string; file_name: string; file_size: number; mime_type: string; url: string };
 
-export default function PhotoGrid({ albumId }: { albumId: string }) {
+export default function PhotoGrid({ albumId, refreshKey = 0 }: { albumId: string; refreshKey?: number }) {
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -21,7 +21,7 @@ export default function PhotoGrid({ albumId }: { albumId: string }) {
     setLoading(false);
   }
 
-  useEffect(() => { void load(); }, [albumId]);
+  useEffect(() => { void load(); }, [albumId, refreshKey]);
 
   async function download(id: string) {
     setDownloading(id);
