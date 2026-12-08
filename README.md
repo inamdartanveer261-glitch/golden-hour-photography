@@ -11,6 +11,8 @@ A premium photography studio website and private client-gallery platform, built 
 - Event creation/listing/deletion
 - Album creation/listing/deletion
 - Direct-to-private-Cloudflare-R2 upload flow for JPEG, PNG, WebP and AVIF (up to 100 MB per file)
+- Server-side verification of uploaded object existence, size and MIME type before saving photo metadata
+- Owner-authorized, short-lived signed URLs for downloading original photos
 - Supabase SQL schema with row-level security
 - Environment variable template
 
