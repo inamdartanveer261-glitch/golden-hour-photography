@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { LogOut } from "lucide-react";
 import SignOutButton from "./sign-out-button";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -23,6 +22,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <nav className="mt-12 flex gap-5 text-xs md:flex-col md:gap-4">
           <Link href="/admin" className="hover:text-[#c6a66b]">Overview</Link>
           <Link href="/admin/events" className="hover:text-[#c6a66b]">Events & galleries</Link>
+          <Link href="/admin/content" className="hover:text-[#c6a66b]">Website & enquiries</Link>
           <Link href="/" className="hover:text-[#c6a66b]">View website ↗</Link>
         </nav>
         <div className="mt-auto hidden pt-10 md:block"><p className="mb-3 truncate text-[10px] text-white/40">{user.email}</p><SignOutButton /></div>
